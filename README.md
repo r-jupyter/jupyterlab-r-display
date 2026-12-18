@@ -56,9 +56,13 @@ changed from JupyterLab.
   bounded cache keyed by output, and to update the output by its display id:
   [r-jupyter/hera#19](https://github.com/r-jupyter/hera/issues/19). The
   panel needs neither, and comes first.
-- jupyter.display declares the feature: `Config/jupyter/capability:
-  r-jupyter.display` and `Config/jupyter/extension: jupyterlab-r-display`,
-  which `jupyter::jupyter_sitrep()` checks.
+- **The extension is optional.** What it shows is informative, and every
+  choice it makes can be made in code. Outputs are complete without it, in
+  any frontend, and the kernel behaves the same. jupyter.display declares
+  the extension as optional (`Config/jupyter/extension-required: false`, to
+  be added to [jupyter](https://github.com/r-jupyter/jupyter)), so that
+  `jupyter::jupyter_sitrep()` reports the feature as working without it, and
+  only mentions the extension.
 
 ### Open questions
 
