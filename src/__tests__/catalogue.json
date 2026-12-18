@@ -1,0 +1,233 @@
+{
+  "open": {
+    "version": 1,
+    "session": "8d3f1c2a",
+    "capabilities": [],
+    "classes": [
+      {
+        "class": "data.frame",
+        "represented": true,
+        "group": "tables",
+        "opt_in": true,
+        "enabled": true,
+        "customized": false,
+        "provider": "table",
+        "providers": [
+          {
+            "name": "table",
+            "package": "jupyter.display",
+            "description": "HTML table, with the dimensions and column types; the first and last rows and columns of large ones",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": [
+          {
+            "name": "max_rows",
+            "description": "The most rows a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 60,
+            "value": 60
+          },
+          {
+            "name": "max_cols",
+            "description": "The most columns a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "value": 20
+          }
+        ]
+      },
+      {
+        "class": "matrix",
+        "represented": true,
+        "group": "tables",
+        "opt_in": true,
+        "enabled": true,
+        "customized": false,
+        "provider": "table",
+        "providers": [
+          {
+            "name": "table",
+            "package": "jupyter.display",
+            "description": "HTML table, with the dimensions and column types; the first and last rows and columns of large ones",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": [
+          {
+            "name": "max_rows",
+            "description": "The most rows a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 60,
+            "value": 60
+          },
+          {
+            "name": "max_cols",
+            "description": "The most columns a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "value": 20
+          }
+        ]
+      },
+      {
+        "class": "shiny.tag",
+        "represented": true,
+        "group": "tags",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated, with its HTML dependencies inlined",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "shiny.tag.list",
+        "represented": true,
+        "group": "tags",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated, with its HTML dependencies inlined",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      }
+    ]
+  },
+  "state": {
+    "method": "state",
+    "classes": [
+      {
+        "class": "data.frame",
+        "represented": true,
+        "group": "tables",
+        "opt_in": true,
+        "enabled": true,
+        "customized": true,
+        "provider": "table",
+        "providers": [
+          {
+            "name": "table",
+            "package": "jupyter.display",
+            "description": "HTML table, with the dimensions and column types; the first and last rows and columns of large ones",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": [
+          {
+            "name": "max_rows",
+            "description": "The most rows a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 60,
+            "value": 100
+          },
+          {
+            "name": "max_cols",
+            "description": "The most columns a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "value": 20
+          }
+        ]
+      },
+      {
+        "class": "matrix",
+        "represented": true,
+        "group": "tables",
+        "opt_in": true,
+        "enabled": true,
+        "customized": false,
+        "provider": "table",
+        "providers": [
+          {
+            "name": "table",
+            "package": "jupyter.display",
+            "description": "HTML table, with the dimensions and column types; the first and last rows and columns of large ones",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": [
+          {
+            "name": "max_rows",
+            "description": "The most rows a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 60,
+            "value": 60
+          },
+          {
+            "name": "max_cols",
+            "description": "The most columns a table shows",
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "value": 20
+          }
+        ]
+      },
+      {
+        "class": "shiny.tag",
+        "represented": true,
+        "group": "tags",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated, with its HTML dependencies inlined",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "shiny.tag.list",
+        "represented": true,
+        "group": "tags",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated, with its HTML dependencies inlined",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "tbl_df",
+        "represented": false,
+        "customized": true,
+        "enabled": false,
+        "options": []
+      }
+    ]
+  }
+}

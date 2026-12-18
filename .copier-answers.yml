@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v4.7.0
+_src_path: https://github.com/jupyterlab/extension-template.git
+advanced: false
+author_email: ''
+author_name: Romain François
+has_ai_rules: false
+has_binder: false
+has_settings: false
+kind: frontend
+labextension_name: '@r-jupyter/jupyterlab-display'
+project_short_description: JupyterLab extension that shows how R values are represented in notebooks, and changes it
+python_name: jupyterlab_r_display
+repository: https://github.com/r-jupyter/jupyterlab-r-display
+test: true
+

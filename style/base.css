@@ -1,0 +1,134 @@
+/*
+    The display panel, in the right area: the classes the kernel represents,
+    and their settings.
+
+    See the JupyterLab Developer Guide for useful CSS Patterns:
+    https://jupyterlab.readthedocs.io/en/stable/developer/css.html
+*/
+
+.jp-r-DisplayPanel {
+  background: var(--jp-layout-color1);
+  color: var(--jp-ui-font-color1);
+  font-size: var(--jp-ui-font-size1);
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+
+.jp-r-DisplayPanel-title {
+  font-size: var(--jp-ui-font-size1);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin: 4px 0 8px;
+}
+
+.jp-r-DisplayPanel-subtitle {
+  font-size: var(--jp-ui-font-size1);
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+.jp-r-DisplayPanel-message {
+  color: var(--jp-ui-font-color2);
+  margin: 0 0 8px;
+}
+
+.jp-r-DisplayPanel-errors {
+  color: var(--jp-error-color1);
+  margin: 0 0 8px;
+  padding-left: 16px;
+}
+
+.jp-r-DisplayPanel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jp-r-DisplayClass {
+  border-top: var(--jp-border-width) solid var(--jp-border-color2);
+  padding: 8px 0;
+}
+
+.jp-r-DisplayClass-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-r-DisplayClass-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: auto;
+  cursor: pointer;
+}
+
+.jp-r-DisplayClass-name {
+  font-family: var(--jp-code-font-family);
+  font-weight: 600;
+}
+
+.jp-r-DisplayClass-badge,
+.jp-r-DisplayClass-state {
+  color: var(--jp-ui-font-color2);
+  font-size: var(--jp-ui-font-size0);
+}
+
+.jp-r-DisplayClass.jp-mod-subclass .jp-r-DisplayClass-state {
+  flex: auto;
+}
+
+.jp-r-DisplayClass .jp-Button {
+  font-size: var(--jp-ui-font-size0);
+  min-height: 0;
+  padding: 2px 8px;
+}
+
+.jp-r-DisplayClass-provider {
+  margin: 4px 0 0 20px;
+}
+
+.jp-r-DisplayClass-providerName {
+  font-size: var(--jp-ui-font-size0);
+}
+
+.jp-r-DisplayClass-description {
+  color: var(--jp-ui-font-color2);
+  font-size: var(--jp-ui-font-size0);
+  margin: 2px 0 0;
+}
+
+.jp-r-DisplayClass-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0 20px;
+}
+
+.jp-r-DisplayOption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-r-DisplayOption-name {
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-ui-font-size0);
+  min-width: 70px;
+}
+
+.jp-r-DisplayOption-value {
+  width: 70px;
+}
+
+.jp-r-DisplayOption-default {
+  color: var(--jp-ui-font-color2);
+  white-space: nowrap;
+  font-size: var(--jp-ui-font-size0);
+}
+
+/* A class shown as text: its provider and options don't apply. */
+.jp-r-DisplayClass.jp-mod-off .jp-r-DisplayClass-provider,
+.jp-r-DisplayClass.jp-mod-off .jp-r-DisplayClass-options {
+  opacity: 0.5;
+}
