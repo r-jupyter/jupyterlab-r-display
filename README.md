@@ -6,9 +6,38 @@ between a table, an interactive table and text, turn representations on or
 off, and set their options, from JupyterLab.
 
 > [!NOTE]
-> This repository holds the anticipated design. There is no code yet. The
-> design is discussed in
+> The panel of representations works, over the protocol of
+> [PROTOCOL.md](PROTOCOL.md). What else is planned, below, is discussed in
 > [r-jupyter/roadmap#24](https://github.com/r-jupyter/roadmap/issues/24).
+
+## Use
+
+With R and
+[jupyter.display](https://github.com/r-jupyter/jupyter.display), loaded as
+by `library(jupyter)`, the **Display** panel, in the right area, shows the
+classes the kernel represents, by group: their switch, the provider in use
+and what it does, and their options, such as `max_rows`. Subclasses with
+settings of their own, such as `tbl_df` after `display_disable("tbl_df")`,
+are listed too.
+
+Changes apply to the kernel of the current notebook or console, for its
+session, as the `display_*()` functions would: a checkbox turns a class on
+or off, an option takes a value or, emptied, its default again, and
+**Reset** drops a class's settings. Changes made in code show in the panel
+after the cell runs.
+
+The extension is optional: outputs are the same without it.
+
+## Install
+
+```sh
+pip install jupyterlab-r-display
+```
+
+Not released yet: see [CONTRIBUTING.md](CONTRIBUTING.md) to build it. It
+needs
+[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
+through which kernels learn that the frontend speaks the protocol.
 
 ## Why
 
@@ -27,19 +56,19 @@ extension. The choices that come with them are made in R:
 
 These belong in the interface, next to the outputs they change.
 
-## Anticipated design
+## Design
 
 Without the extension, outputs are what they are today. With it, they can be
 changed from JupyterLab.
 
 ### Where
 
-| Place | Shows |
-| --- | --- |
-| On an output | Its class and provider, `data.frame · table ▾`, to pick another provider, or text, for this output, or for every value of the class |
-| A panel of representations | `display_methods()`: classes, providers and their descriptions, switches, and options such as `max_rows` |
-| JupyterLab's settings | The choices, kept across sessions |
-| Later, large tables | A paged table, whose rows R sends on demand: a provider of its own ([r-jupyter/roadmap#2](https://github.com/r-jupyter/roadmap/issues/2)) |
+| Place                      | Shows                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| On an output               | Its class and provider, `data.frame · table ▾`, to pick another provider, or text, for this output, or for every value of the class       |
+| A panel of representations | `display_methods()`: classes, providers and their descriptions, switches, and options such as `max_rows`. **Done.**                       |
+| JupyterLab's settings      | The choices, kept across sessions                                                                                                         |
+| Later, large tables        | A paged table, whose rows R sends on demand: a provider of its own ([r-jupyter/roadmap#2](https://github.com/r-jupyter/roadmap/issues/2)) |
 
 ### How
 
@@ -66,9 +95,6 @@ changed from JupyterLab.
 
 ### Open questions
 
-- **The protocol.** What R announces, and when; what the extension sends
-  back; their versions, in a PROTOCOL.md, as for
-  [the status bar](https://github.com/r-jupyter/jupyterlab-r-statusbar/blob/main/PROTOCOL.md).
 - **The metadata.** In the bundle's `metadata`, under `r-jupyter.display`,
   or a MIME type of its own.
 - **The cache of values.** Its size, and what an output whose value is gone
