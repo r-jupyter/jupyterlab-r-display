@@ -83,6 +83,11 @@ speaks.
 Fields a side doesn't know are ignored, so adding an optional field doesn't
 need a new version. A change that an older side would misunderstand does.
 
+A field is absent or has a value: the protocol never gives `null` a
+meaning, and a side may read `null` as absent. Kernels may read JSON with
+simplification, as xeus-r reads comm messages with jsonlite, so that an
+array of objects arrives as a table.
+
 ## Version 1
 
 ### Opening the session comm
@@ -101,6 +106,7 @@ The kernel opens the comm with the catalogue and the current settings:
       "represented": true,
       "opt_in": true,
       "enabled": true,
+      "customized": true,
       "provider": "table",
       "providers": [
         {
@@ -131,6 +137,7 @@ The kernel opens the comm with the catalogue and the current settings:
       "class": "tbl_df",
       "parent": "data.frame",
       "represented": false,
+      "customized": true,
       "enabled": false
     }
   ]
@@ -155,6 +162,7 @@ Each class:
 | `group`       | string  | Optional: the class's group.                                                                                                                                                                                                       |
 | `opt_in`      | boolean | Optional: whether, without settings, the class is represented only when the user asked for it, such as by attaching jupyter.display.                                                                                               |
 | `enabled`     | boolean | Optional for a subclass: whether values of the class get their representation, or text only. Absent when the subclass follows its parent.                                                                                          |
+| `customized`  | boolean | Whether the class has settings of its own, which a `reset` drops. Always `true` for a subclass listed.                                                                                                                             |
 | `provider`    | string  | Optional for a subclass: the name of the provider in use.                                                                                                                                                                          |
 | `providers`   | array   | For a represented class: its providers, with `name`, `package`, `description` (plain text, one sentence) and `mime_types`, those it adds to `text/plain`.                                                                          |
 | `options`     | array   | Optional: the class's options, with `name`, `description`, `type` (`"integer"`, `"number"`, `"string"`, `"boolean"`), `minimum`, `maximum`, `choices`, `default` and `value`, the current one. For a subclass, only those it sets. |
@@ -186,6 +194,7 @@ The frontend asks the kernel to change settings:
     { "class": "data.frame", "provider": "reactable" },
     { "class": "matrix", "enabled": false },
     { "class": "data.frame", "options": { "max_rows": 200 } },
+    { "class": "data.frame", "reset_options": ["max_cols"] },
     { "group": "tags", "enabled": false },
     { "class": "tbl_df", "reset": true }
   ]
@@ -195,12 +204,13 @@ The frontend asks the kernel to change settings:
 Each setting names a `class`, which may be a subclass the catalogue doesn't
 list yet, or a `group`, and any of:
 
-| Field      | Type    | Meaning                                                              |
-| ---------- | ------- | -------------------------------------------------------------------- |
-| `enabled`  | boolean | Represent the class, or text only.                                   |
-| `provider` | string  | Use this provider.                                                   |
-| `options`  | object  | Option values, by name. `null` gives an option its default again.    |
-| `reset`    | boolean | `true`: drop the class's settings, before applying the other fields. |
+| Field           | Type             | Meaning                                                              |
+| --------------- | ---------------- | -------------------------------------------------------------------- |
+| `enabled`       | boolean          | Represent the class, or text only.                                   |
+| `provider`      | string           | Use this provider.                                                   |
+| `options`       | object           | Option values, by name.                                              |
+| `reset_options` | array of strings | Options that go back to their default, applied before `options`.     |
+| `reset`         | boolean          | `true`: drop the class's settings, before applying the other fields. |
 
 The kernel applies them in order, then answers on the session comm:
 
@@ -210,7 +220,8 @@ The kernel applies them in order, then answers on the session comm:
 
 or, for settings it refuses, such as an unknown provider or an option out of
 range, `"status": "error"` with `"errors": [{"index": 1, "message": "..."}]`,
-the indices of the refused settings in `settings`, and plain text messages.
+the indices of the refused settings in `settings`, from 0, and plain text
+messages. A refused setting changes nothing.
 The others are applied. A `state` message follows either way.
 
 `request` is chosen by the frontend, and only returned.
@@ -330,13 +341,15 @@ representation is served by the frontend, with rows sent on demand over a
 comm of their own, for large tables; a description of each MIME type a
 provider gives; and settings for other kinds of values than classes.
 
-## What this asks of jupyter.display
+## In jupyter.display
 
-- A description, a type and bounds for each option, which the catalogue
-  carries.
-- The package of each provider, and providers of its own named, such as
-  `"table"`, as
-  [r-jupyter/jupyter.display#4](https://github.com/r-jupyter/jupyter.display/issues/4)
-  proposes.
-- Output ids, a bounded cache of the values shown, and display ids:
+[r-jupyter/jupyter.display#5](https://github.com/r-jupyter/jupyter.display/pull/5)
+speaks the session comm: the catalogue, `state` and `set`, with one provider
+for each class, named after its representation, such as `"table"`. Still to
+come:
+
+- Several providers for a class, from several packages:
+  [r-jupyter/jupyter.display#4](https://github.com/r-jupyter/jupyter.display/issues/4).
+- Output metadata, and `"render"`: output ids, a bounded cache of the values
+  shown, and display ids,
   [r-jupyter/hera#19](https://github.com/r-jupyter/hera/issues/19).
