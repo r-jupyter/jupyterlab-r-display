@@ -1,0 +1,83 @@
+# jupyterlab-r-display
+
+A JupyterLab extension to choose how R values are shown in notebooks of the
+[xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel: switch a data frame
+between a table, an interactive table and text, turn representations on or
+off, and set their options, from JupyterLab.
+
+> [!NOTE]
+> This repository holds the anticipated design. There is no code yet. The
+> design is discussed in
+> [r-jupyter/roadmap#24](https://github.com/r-jupyter/roadmap/issues/24).
+
+## Why
+
+[jupyter.display](https://github.com/r-jupyter/jupyter.display) represents
+everyday R values in standard MIME types: data frames and matrices as HTML
+tables, htmltools tags as HTML. JupyterLab renders them without an
+extension. The choices that come with them are made in R:
+
+- representations turned on or off, by class or group:
+  `display_disable("matrix")`, `display_disable(group = "tags")`;
+- their options: `display_options(group = "tables", max_rows = 100)`;
+- several providers for a class, such as data frames as plain or interactive
+  tables, each with a description of what it offers, among which the user
+  picks: `display_use("data.frame", "reactable")`
+  ([r-jupyter/jupyter.display#4](https://github.com/r-jupyter/jupyter.display/issues/4)).
+
+These belong in the interface, next to the outputs they change.
+
+## Anticipated design
+
+Without the extension, outputs are what they are today. With it, they can be
+changed from JupyterLab.
+
+### Where
+
+| Place | Shows |
+| --- | --- |
+| On an output | Its class and provider, `data.frame · table ▾`, to pick another provider, or text, for this output, or for every value of the class |
+| A panel of representations | `display_methods()`: classes, providers and their descriptions, switches, and options such as `max_rows` |
+| JupyterLab's settings | The choices, kept across sessions |
+| Later, large tables | A paged table, whose rows R sends on demand: a provider of its own ([r-jupyter/roadmap#2](https://github.com/r-jupyter/roadmap/issues/2)) |
+
+### How
+
+- The metadata of an output names its class, the provider in use, and the
+  other providers, with their descriptions.
+- R and the extension talk over a versioned comm, `r-jupyter.display`, with
+  [hera](https://github.com/r-jupyter/hera): R announces the classes,
+  providers and options, and the extension sends back the user's choices,
+  which call `display_use()`, `display_enable()`, `display_disable()` and
+  `display_options()`.
+- When a kernel connects, the extension announces the choices kept in
+  JupyterLab's settings, and R applies them.
+- Changing one output in place needs R to keep its value for a while, in a
+  bounded cache keyed by output, and to update the output by its display id:
+  [r-jupyter/hera#19](https://github.com/r-jupyter/hera/issues/19). The
+  panel needs neither, and comes first.
+- jupyter.display declares the feature: `Config/jupyter/capability:
+  r-jupyter.display` and `Config/jupyter/extension: jupyterlab-r-display`,
+  which `jupyter::jupyter_sitrep()` checks.
+
+### Open questions
+
+- **The protocol.** What R announces, and when; what the extension sends
+  back; their versions, in a PROTOCOL.md, as for
+  [the status bar](https://github.com/r-jupyter/jupyterlab-r-statusbar/blob/main/PROTOCOL.md).
+- **The metadata.** In the bundle's `metadata`, under `r-jupyter.display`,
+  or a MIME type of its own.
+- **The cache of values.** Its size, and what an output whose value is gone
+  offers.
+- **Other frontends.** Notebook 7, VS Code and nbconvert show the outputs as
+  they are, without the controls.
+
+## Naming
+
+As other r-jupyter extensions: the repository and PyPI package
+`jupyterlab-r-display`, the npm package `@r-jupyter/jupyterlab-display`, and
+the R package [jupyter.display](https://github.com/r-jupyter/jupyter.display).
+
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE).
