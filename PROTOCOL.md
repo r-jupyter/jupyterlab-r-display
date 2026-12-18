@@ -17,6 +17,22 @@ messages with JSON data, and of the metadata of outputs. The R package
 [jupyter.display](https://github.com/r-jupyter/jupyter.display) speaks it.
 It says what can be chosen, not how to show the choice.
 
+## The extension is optional
+
+What the protocol adds is informative: it shows the choices a kernel offers,
+and makes them from the frontend. Every choice can also be made in code,
+such as with jupyter.display's `display_use()`, `display_disable()` and
+`display_options()`. So:
+
+- **Outputs never depend on the protocol.** They are standard MIME types,
+  complete without it, in any frontend.
+- **The kernel behaves the same** whether a frontend speaks the protocol or
+  not. It opens the session comm only when one does, and code never waits
+  for it.
+- **A frontend without it is not missing anything that matters.** Tools
+  that check a notebook's setup, such as `jupyter::jupyter_sitrep()`, report
+  the feature as working, and may mention the extension, never as an error.
+
 ## Terms
 
 - A **class** is a kind of value the kernel represents, such as R's
