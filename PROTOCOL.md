@@ -3,7 +3,7 @@
 > [!NOTE]
 > A draft, for discussion in
 > [r-jupyter/roadmap#24](https://github.com/r-jupyter/roadmap/issues/24).
-> Nothing implements it yet.
+> jupyter.display and this extension implement the session comm.
 
 How a Jupyter kernel tells the frontend which representations it can give
 values, and how the frontend changes them: for one output, for every value
@@ -344,12 +344,12 @@ provider gives; and settings for other kinds of values than classes.
 ## In jupyter.display
 
 [r-jupyter/jupyter.display#5](https://github.com/r-jupyter/jupyter.display/pull/5)
-speaks the session comm: the catalogue, `state` and `set`, with one provider
-for each class, named after its representation, such as `"table"`. Still to
-come:
+speaks the session comm: the catalogue, `state` and `set`. Its own providers
+are named after their representation, such as `"table"`, and other packages
+add theirs with `display_provide()`
+([r-jupyter/jupyter.display#4](https://github.com/r-jupyter/jupyter.display/issues/4)).
+Still to come:
 
-- Several providers for a class, from several packages:
-  [r-jupyter/jupyter.display#4](https://github.com/r-jupyter/jupyter.display/issues/4).
 - Output metadata, and `"render"`: output ids, a bounded cache of the values
   shown, and display ids,
   [r-jupyter/hera#19](https://github.com/r-jupyter/hera/issues/19).
