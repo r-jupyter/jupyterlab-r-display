@@ -17,9 +17,7 @@ pixi run ui-test    # the Playwright tests of ui-tests/, with the Python kernel
 The Playwright tests run with any kernel that speaks the protocol. With the
 xeus-r kernel, from a xeus-r checkout built with `pixi run build`, with
 [jupyter.display](https://github.com/r-jupyter/jupyter.display) installed in
-its R library, and
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-where JupyterLab finds it:
+its R library:
 
 ```bash
 DISPLAY_KERNEL=xr JUPYTER_PATH=/path/to/xeus-r/.pixi/envs/default/share/jupyter pixi run ui-test

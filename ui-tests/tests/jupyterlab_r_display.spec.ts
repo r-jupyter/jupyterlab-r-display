@@ -3,8 +3,7 @@ import type { IJupyterLabPageFixture } from '@jupyterlab/galata';
 
 /**
  * The extension follows the protocol, not R. These tests run with R and
- * jupyter.display, in the xeus-r kernel with
- * jupyterlab-frontend-capabilities:
+ * jupyter.display, in the xeus-r kernel:
  *
  *   DISPLAY_KERNEL=xr jlpm playwright test
  *
@@ -34,7 +33,8 @@ const CODE: Record<string, Record<Step, string>> = {
       '        own = options.get(c, {})',
       '        out.append({**entry,',
       '            "enabled": enabled.get(c, True),',
-      '            "customized": c in enabled or bool(own),',
+      '            "customized": c in enabled or bool(own)',
+      '                or entry["provider"] != "table",',
       '            "options": [{**option(n, d), "value": own.get(n, d)}',
       '                        for n, d in [("max_rows", 60), ("max_cols", 20)]]})',
       '    return out',
@@ -42,6 +42,9 @@ const CODE: Record<string, Record<Step, string>> = {
       '    c = s["class"]',
       '    if s.get("reset"):',
       '        enabled.pop(c, None); options.pop(c, None)',
+      '        classes[c]["provider"] = "table"',
+      '    if "provider" in s:',
+      '        classes[c]["provider"] = s["provider"]',
       '    if "enabled" in s:',
       '        enabled[c] = s["enabled"]',
       '    for n in s.get("reset_options", []):',
@@ -63,16 +66,34 @@ const CODE: Record<string, Record<Step, string>> = {
     code: [
       'enabled["data.frame"] = False',
       'comm.send({"method": "state", "classes": catalogue()})'
-    ].join('\n')
+    ].join('\n'),
+    provide: [
+      'classes["matrix"]["providers"].append(',
+      '    {"name": "colored", "package": "", "description": "Colored cells",',
+      '     "mime_types": ["text/html"]})',
+      'comm.send({"method": "state", "classes": catalogue()})'
+    ].join('\n'),
+    show: 'print(classes["matrix"]["provider"])'
   },
   xr: {
     setup: 'library(jupyter.display)',
-    code: 'display_disable("data.frame")'
+    code: 'display_disable("data.frame")',
+    provide: [
+      'display_provide(',
+      '  "matrix",',
+      '  name = "colored",',
+      '  description = "Colored cells",',
+      '  mime_bundle = function(x, mimetypes, ...) {',
+      '    list(data = list("text/html" = "<b>colored</b>"))',
+      '  }',
+      ')'
+    ].join('\n'),
+    show: 'diag(2)'
   }
 };
 
-type Step = 'setup' | 'code';
-const STEPS: Step[] = ['setup', 'code'];
+type Step = 'setup' | 'code' | 'provide' | 'show';
+const STEPS: Step[] = ['setup', 'code', 'provide', 'show'];
 
 const code = CODE[KERNEL];
 
@@ -164,4 +185,73 @@ test('show representations, and change them from the panel and in code', async (
   // In code: the panel follows.
   await run(page, 'code');
   await expect(enabled(page, 'data.frame')).not.toBeChecked();
+});
+
+test('choose among the providers of a class', async ({ page, tmpPath }) => {
+  test.setTimeout(240000);
+  await openNotebook(page, tmpPath);
+  await page.evaluate(() => {
+    (window as any).jupyterapp.shell.activateById('r-jupyter-display');
+  });
+  await run(page, 'setup');
+  const providers = item(page, 'matrix').locator(
+    '.jp-r-DisplayClass-providers'
+  );
+  await expect(item(page, 'matrix')).toBeVisible();
+  await expect(providers).toHaveCount(0);
+
+  // Provided in code: the panel offers it, and the kernel's choice stays.
+  await run(page, 'provide');
+  await expect(providers).toHaveValue('table');
+
+  // Chosen in the panel: values show with it.
+  await providers.selectOption('colored');
+  await expect(item(page, 'matrix')).toContainText('Colored cells');
+  await expect(providers).toHaveValue('colored');
+  await expect(providers).toBeEnabled();
+  await run(page, 'show');
+  await expect(
+    cells(page).nth(STEPS.indexOf('show')).locator('.jp-OutputArea-output')
+  ).toContainText('colored');
+
+  await item(page, 'matrix').locator('.jp-r-DisplayClass-reset').click();
+  await expect(providers).toHaveValue('table');
+});
+
+test('the panel comes back when the page reloads or the kernel restarts', async ({
+  page,
+  tmpPath
+}) => {
+  test.skip(KERNEL !== 'xr', 'the Python kernel hears of no frontend');
+  test.setTimeout(60000);
+  const activate = () =>
+    page.evaluate(() => {
+      (window as any).jupyterapp.shell.activateById('r-jupyter-display');
+    });
+  await openNotebook(page, tmpPath);
+  await activate();
+  await run(page, 'setup');
+  await run(page, 'code');
+  await expect(enabled(page, 'data.frame')).not.toBeChecked();
+
+  // The same kernel hears of a new page, and sends its state.
+  await page.notebook.save();
+  await page.reload({ waitForIsReady: false });
+  await page.notebook.openByPath(`${tmpPath}/display.ipynb`);
+  await page.notebook.activate('display.ipynb');
+  await activate();
+  await expect(enabled(page, 'data.frame')).not.toBeChecked({
+    timeout: 20000
+  });
+
+  // A new process forgets, and hears again before the first cell.
+  // Galata answers requests about kernels itself, and a restart fails.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.evaluate(async () => {
+    const widget = (window as any).jupyterapp.shell.currentWidget;
+    await widget.sessionContext.session.kernel.restart();
+  });
+  await expect(panel(page)).toContainText('No representations to show');
+  await run(page, 'setup');
+  await expect(enabled(page, 'data.frame')).toBeChecked();
 });

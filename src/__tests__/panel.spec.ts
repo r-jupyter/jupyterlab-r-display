@@ -63,7 +63,7 @@ describe('DisplayPanel', () => {
     const groups = Array.from(
       node.querySelectorAll<HTMLElement>('[data-group]')
     ).map(section => section.dataset.group);
-    expect(groups).toEqual(['tables', 'tags']);
+    expect(groups).toEqual(['tables', 'tags', 'gt']);
 
     const df = item(node, 'data.frame');
     expect(df.querySelector('input[type=checkbox]')).toHaveProperty(
