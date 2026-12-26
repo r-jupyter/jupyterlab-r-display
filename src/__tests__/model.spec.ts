@@ -23,7 +23,7 @@ describe('DisplayModel', () => {
     model.open('k1', 'old', sender(), catalogue());
     model.open('k1', 'new', sender(), catalogue());
     model.state('k1', 'old', []);
-    expect(model.get('k1')?.catalogue.classes).toHaveLength(4);
+    expect(model.get('k1')?.catalogue.classes).toHaveLength(6);
     model.state('k1', 'new', []);
     expect(model.get('k1')?.catalogue.classes).toEqual([]);
     expect(model.get('k2')).toBeNull();

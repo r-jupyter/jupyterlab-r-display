@@ -109,6 +109,42 @@
           }
         ],
         "options": []
+      },
+      {
+        "class": "gt_tbl",
+        "represented": true,
+        "group": "gt",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "gt_group",
+        "represented": true,
+        "group": "gt",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
       }
     ]
   },
@@ -216,6 +252,42 @@
             "name": "page",
             "package": "jupyter.display",
             "description": "Standalone HTML page, shown isolated, with its HTML dependencies inlined",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "gt_tbl",
+        "represented": true,
+        "group": "gt",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated",
+            "mime_types": ["text/html"]
+          }
+        ],
+        "options": []
+      },
+      {
+        "class": "gt_group",
+        "represented": true,
+        "group": "gt",
+        "opt_in": false,
+        "enabled": true,
+        "customized": false,
+        "provider": "page",
+        "providers": [
+          {
+            "name": "page",
+            "package": "jupyter.display",
+            "description": "Standalone HTML page, shown isolated",
             "mime_types": ["text/html"]
           }
         ],

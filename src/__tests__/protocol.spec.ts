@@ -19,7 +19,9 @@ describe('parseOpen', () => {
       'data.frame',
       'matrix',
       'shiny.tag',
-      'shiny.tag.list'
+      'shiny.tag.list',
+      'gt_tbl',
+      'gt_group'
     ]);
     const df = catalogue.classes[0];
     expect(df).toMatchObject({
@@ -45,7 +47,8 @@ describe('parseOpen', () => {
     });
     expect(Array.from(groups(catalogue.classes).keys())).toEqual([
       'tables',
-      'tags'
+      'tags',
+      'gt'
     ]);
   });
 
