@@ -28,7 +28,18 @@ The extension is optional: outputs are the same without it.
 It needs JupyterLab 4, and the xeus-r kernel, 1.0.0 or later, with the R package
 jupyter.display, 0.1.0 or later.
 
-<!-- TODO: how to install it, once it is released. -->
+It is on conda-forge, and brings the kernel and jupyter.display with it. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
+
+```sh
+pixi add jupyterlab jupyterlab-r-display
+```
+
+or with conda or mamba:
+
+```sh
+conda install -c conda-forge jupyterlab jupyterlab-r-display
+```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to build it.
 
@@ -99,7 +110,7 @@ changed from JupyterLab. The panel is what 0.1.0 has, over the protocol of
 
 ## Naming
 
-As other r-jupyter extensions: the repository and PyPI package
+As other r-jupyter extensions: the repository and conda package
 `jupyterlab-r-display`, the npm package `@r-jupyter/jupyterlab-display`, and
 the R package [jupyter.display](https://github.com/r-jupyter/jupyter.display).
 
