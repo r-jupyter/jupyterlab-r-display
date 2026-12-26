@@ -9,7 +9,7 @@ import { INotebookTracker } from '@jupyterlab/notebook';
 import type { Kernel } from '@jupyterlab/services';
 import { LabIcon } from '@jupyterlab/ui-components';
 
-import { announceCapability } from './capabilities';
+import { CapabilityAnnouncer } from './capabilities';
 import { CurrentKernel } from './jupyterlab';
 import { DisplayModel } from './model';
 import { DisplayPanel } from './panel';
@@ -142,7 +142,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     // Kernels can tell that this frontend speaks the protocol, and open
     // their session comm.
-    announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);
+    const announcer = new CapabilityAnnouncer({
+      [COMM_TARGET]: { protocols: PROTOCOL_VERSIONS }
+    });
 
     // A kernel shut down, from this page or elsewhere, takes its catalogue.
     const kernels = app.serviceManager.kernels;
@@ -155,12 +157,15 @@ const plugin: JupyterFrontEndPlugin<void> = {
       }
     });
 
+    // The comm target first: the kernel may open a comm as soon as it hears.
+    const follow = (sessionContext: ISessionContext) => {
+      watch(sessionContext, model, registered);
+      announcer.watch(sessionContext);
+    };
     for (const tracker of [notebooks, consoles]) {
-      tracker?.forEach(widget =>
-        watch(widget.sessionContext, model, registered)
-      );
+      tracker?.forEach(widget => follow(widget.sessionContext));
       tracker?.widgetAdded.connect((_, widget) =>
-        watch(widget.sessionContext, model, registered)
+        follow(widget.sessionContext)
       );
     }
   }

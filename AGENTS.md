@@ -20,8 +20,9 @@ extension template (`.copier-answers.yml`), through jupyterlab-r-conflicted.
 - `src/jupyterlab.ts`: the kernel of the current widget, whose catalogue
   shows.
 - `src/capabilities.ts`: tells kernels that the frontend speaks the
-  protocol, through jupyterlab-frontend-capabilities' command, when it is
-  installed. Kernels open the comm only then.
+  protocol, on a comm of its own, by the frontend capabilities protocol.
+  Kernels open the session comm only then, so its target is registered
+  first. Nothing in it is specific to this extension.
 - `src/index.ts`: the plugin; registers the comm target on the kernels of
   notebooks and consoles, and forgets a kernel's catalogue when it restarts
   or shuts down.

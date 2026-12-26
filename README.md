@@ -25,13 +25,8 @@ The extension is optional: outputs are the same without it.
 
 ## Install
 
-It needs JupyterLab 4, and:
-
-- the xeus-r kernel, 1.0.0 or later, with the R package jupyter.display, 0.1.0
-  or later;
-- [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
-  through which kernels learn that the frontend speaks the protocol. Without it,
-  the panel stays empty.
+It needs JupyterLab 4, and the xeus-r kernel, 1.0.0 or later, with the R package
+jupyter.display, 0.1.0 or later.
 
 <!-- TODO: how to install it, once it is released. -->
 

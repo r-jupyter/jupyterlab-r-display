@@ -3,8 +3,7 @@ import type { IJupyterLabPageFixture } from '@jupyterlab/galata';
 
 /**
  * The extension follows the protocol, not R. These tests run with R and
- * jupyter.display, in the xeus-r kernel with
- * jupyterlab-frontend-capabilities:
+ * jupyter.display, in the xeus-r kernel:
  *
  *   DISPLAY_KERNEL=xr jlpm playwright test
  *
@@ -217,4 +216,42 @@ test('choose among the providers of a class', async ({ page, tmpPath }) => {
 
   await item(page, 'matrix').locator('.jp-r-DisplayClass-reset').click();
   await expect(providers).toHaveValue('table');
+});
+
+test('the panel comes back when the page reloads or the kernel restarts', async ({
+  page,
+  tmpPath
+}) => {
+  test.skip(KERNEL !== 'xr', 'the Python kernel hears of no frontend');
+  test.setTimeout(60000);
+  const activate = () =>
+    page.evaluate(() => {
+      (window as any).jupyterapp.shell.activateById('r-jupyter-display');
+    });
+  await openNotebook(page, tmpPath);
+  await activate();
+  await run(page, 'setup');
+  await run(page, 'code');
+  await expect(enabled(page, 'data.frame')).not.toBeChecked();
+
+  // The same kernel hears of a new page, and sends its state.
+  await page.notebook.save();
+  await page.reload({ waitForIsReady: false });
+  await page.notebook.openByPath(`${tmpPath}/display.ipynb`);
+  await page.notebook.activate('display.ipynb');
+  await activate();
+  await expect(enabled(page, 'data.frame')).not.toBeChecked({
+    timeout: 20000
+  });
+
+  // A new process forgets, and hears again before the first cell.
+  // Galata answers requests about kernels itself, and a restart fails.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.evaluate(async () => {
+    const widget = (window as any).jupyterapp.shell.currentWidget;
+    await widget.sessionContext.session.kernel.restart();
+  });
+  await expect(panel(page)).toContainText('No representations to show');
+  await run(page, 'setup');
+  await expect(enabled(page, 'data.frame')).toBeChecked();
 });
