@@ -22,7 +22,7 @@ extension template (`.copier-answers.yml`), through jupyterlab-r-conflicted.
 - `src/capabilities.ts`: tells kernels that the frontend speaks the
   protocol, on a comm of its own, by the frontend capabilities protocol.
   Kernels open the session comm only then, so its target is registered
-  first. Nothing in it is specific to this extension.
+  first. The same file in all of r-jupyter's extensions.
 - `src/index.ts`: the plugin; registers the comm target on the kernels of
   notebooks and consoles, and forgets a kernel's catalogue when it restarts
   or shuts down.

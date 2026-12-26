@@ -69,7 +69,7 @@ and the user's choices from the frontend. Both sides send messages on it.
 ## Discovery and versions
 
 A frontend announces the protocol, by the
-[frontend capabilities protocol](https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md),
+[frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
 under the name of its comm target, `r-jupyter.display`, with the versions it
 speaks. jupyterlab-r-display does it itself, for each kernel it connects to. The kernel opens the
 session comm with the highest version both speak, and doesn't open one when

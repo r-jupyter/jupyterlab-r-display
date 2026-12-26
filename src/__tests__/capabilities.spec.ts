@@ -30,6 +30,9 @@ class FakeComm implements IAnnounceComm {
   open(data: Record<string, unknown>) {
     this.sent.push(['open', data]);
   }
+  send(data: Record<string, unknown>) {
+    this.sent.push(['send', data]);
+  }
   close() {
     this.sent.push(['close', {}]);
     this.isDisposed = true;
@@ -37,7 +40,7 @@ class FakeComm implements IAnnounceComm {
 }
 
 describe('KernelAnnouncer', () => {
-  const capabilities = { 'r-jupyter.display': { protocols: [1] } };
+  const capabilities = { 'r-jupyter.example': { protocols: [1] } };
 
   it('announces as soon as the kernel is connected, before it is idle', () => {
     const kernel = new FakeKernel();
@@ -94,12 +97,32 @@ describe('KernelAnnouncer', () => {
           version: 1,
           capabilities: {
             [COMM_TARGET]: { protocols: [1] },
-            'r-jupyter.display': { protocols: [1] }
+            'r-jupyter.example': { protocols: [1] }
           }
         }
       ]
     ]);
     expect(announcer.announced).toBe(true);
+  });
+
+  it('sends what changes, in full, and after a restart too', () => {
+    const kernel = new FakeKernel();
+    const announcer = new KernelAnnouncer(kernel, capabilities);
+    const changed = { ...capabilities, other: { protocols: [2], more: 'x' } };
+    announcer.update(changed);
+    const announced = { [COMM_TARGET]: { protocols: [1] }, ...changed };
+    expect(kernel.comms[0].sent[1]).toEqual([
+      'send',
+      { method: 'update', capabilities: announced }
+    ]);
+
+    announcer.onStatus('restarting');
+    announcer.update(changed);
+    expect(kernel.comms[0].sent).toHaveLength(2);
+    announcer.onStatus('idle');
+    expect(kernel.comms[1].sent).toEqual([
+      ['open', { version: 1, capabilities: announced }]
+    ]);
   });
 
   it('announces again after a restart', () => {

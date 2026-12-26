@@ -5,15 +5,21 @@ import type { Kernel } from '@jupyterlab/services';
  * Tells kernels which protocols this extension speaks, so that code in the
  * kernel knows what a frontend will show before it sends it. This is the
  * frontend's side of the frontend capabilities protocol:
- * https://github.com/r-jupyter/jupyterlab-frontend-capabilities/blob/main/PROTOCOL.md
+ * https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md
  *
  * Each extension announces what it speaks itself, on a comm of its own: the
  * kernel puts together what the connections say. Nothing here is specific to
- * this extension, so that others can copy it.
+ * one extension: this file and its tests are the same in all of r-jupyter's.
  */
 
 /** What an extension supports, by the name of the protocol. */
-export type Capabilities = Record<string, { protocols: number[] }>;
+export type Capabilities = Record<string, ICapability>;
+
+/** The versions of a protocol, and whatever else it announces, as JSON. */
+export interface ICapability {
+  protocols: number[];
+  [field: string]: unknown;
+}
 
 /** The comm target the kernel registers, and the version spoken here. */
 export const COMM_TARGET = 'r-jupyter.frontend-capabilities';
@@ -22,6 +28,7 @@ export const PROTOCOL_VERSION = 1;
 /** What the announcer needs of a comm: JupyterLab's, or a fake in tests. */
 export interface IAnnounceComm {
   open(data: Record<string, unknown>): unknown;
+  send(data: Record<string, unknown>): unknown;
   close(): unknown;
   onClose: ((msg: unknown) => void) | undefined;
   readonly isDisposed: boolean;
@@ -55,7 +62,7 @@ const ENDED = ['restarting', 'autorestarting', 'dead'];
 export class KernelAnnouncer {
   constructor(
     private readonly _kernel: IAnnounceKernel,
-    private readonly _capabilities: Capabilities
+    private _capabilities: Capabilities
   ) {
     this.onStatus(_kernel.status);
     this.onConnectionStatus(_kernel.connectionStatus);
@@ -88,6 +95,17 @@ export class KernelAnnouncer {
     }
   }
 
+  /** Announces other capabilities from now on, in full. */
+  update(capabilities: Capabilities): void {
+    this._capabilities = capabilities;
+    if (this.announced) {
+      this._comm!.send({
+        method: 'update',
+        capabilities: this._announcement()
+      });
+    }
+  }
+
   /** Withdraws the announcement, as when the connection goes away. */
   withdraw(): void {
     const comm = this._comm;
@@ -102,6 +120,14 @@ export class KernelAnnouncer {
     if (!this.announced && !this._refused) {
       this._open();
     }
+  }
+
+  private _announcement(): Capabilities {
+    return {
+      // Says that this frontend tells what it supports.
+      [COMM_TARGET]: { protocols: [PROTOCOL_VERSION] },
+      ...this._capabilities
+    };
   }
 
   private _open(): void {
@@ -122,11 +148,7 @@ export class KernelAnnouncer {
     this._comm = comm;
     comm.open({
       version: PROTOCOL_VERSION,
-      capabilities: {
-        // Says that this frontend tells what it supports.
-        [COMM_TARGET]: { protocols: [PROTOCOL_VERSION] },
-        ...this._capabilities
-      }
+      capabilities: this._announcement()
     });
   }
 
@@ -149,6 +171,7 @@ function announceKernel(kernel: Kernel.IKernelConnection): IAnnounceKernel {
       comm.onClose = msg => handler?.(msg);
       return {
         open: data => comm.open(data as never),
+        send: data => comm.send(data as never),
         close: () => comm.close(),
         get onClose() {
           return handler;
@@ -171,7 +194,7 @@ function announceKernel(kernel: Kernel.IKernelConnection): IAnnounceKernel {
  * it goes away: the kernel can't tell a closed page from its websocket.
  */
 export class CapabilityAnnouncer {
-  constructor(private readonly _capabilities: Capabilities) {
+  constructor(private _capabilities: Capabilities) {
     // A page restored from the browser's cache announces again once its
     // kernels are idle.
     window.addEventListener('pagehide', () => {
@@ -179,6 +202,14 @@ export class CapabilityAnnouncer {
         announcer.withdraw();
       }
     });
+  }
+
+  /** Announces a capability, or another version of it, to every kernel. */
+  set(name: string, capability: ICapability): void {
+    this._capabilities = { ...this._capabilities, [name]: capability };
+    for (const announcer of this._announcers) {
+      announcer.update(this._capabilities);
+    }
   }
 
   /**
